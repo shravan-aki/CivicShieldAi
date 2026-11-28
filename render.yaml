@@ -1,0 +1,41 @@
+# Render Blueprint for CivicShield AI.
+#
+# Deploy: push this repo, then in Render choose "New +" → "Blueprint" and point it
+# at the repo. Render reads this file, creates the web service, mounts the disk and
+# asks you for the secrets marked `sync: false` (only ANTHROPIC_API_KEY).
+#
+# The disk keeps data/civicshield.db and uploads/ alive across redeploys, so filed
+# complaints are not lost when the service restarts.
+services:
+  - type: web
+    name: civicshield-ai
+    runtime: node
+    plan: starter            # a persistent disk needs a paid instance type
+    region: singapore        # closest to Bhubaneswar; change if you prefer
+    buildCommand: npm ci --omit=dev && npm run seed
+    startCommand: npm start
+    healthCheckPath: /api/session
+    autoDeploy: true
+    disk:
+      name: civicshield-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: DEMO_MODE
+        value: "true"
+      # HTTPS is terminated by Render, so trust the proxy and mark the session cookie Secure.
+      - key: COOKIE_SECURE
+        value: "true"
+      # SQLite + uploads live on the mounted disk.
+      - key: DATA_DIR
+        value: /var/data
+      - key: UPLOADS_DIR
+        value: /var/data/uploads
+      # Render generates a strong secret for signing session cookies.
+      - key: SESSION_SECRET
+        generateValue: true
+      # Set this in the Render dashboard (leave empty to run with the rule-based fallback).
+      - key: ANTHROPIC_API_KEY
+        sync: false

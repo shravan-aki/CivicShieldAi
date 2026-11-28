@@ -1,0 +1,36 @@
+{
+  "name": "civicshield-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CivicShield AI — civic complaint and welfare-scheme platform prototype for Bhubaneswar (HIMOVATION 2026).",
+  "main": "server/index.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "nodemon server/index.js",
+    "start": "node server/index.js",
+    "seed": "node scripts/seed.js",
+    "build:offline": "node scripts/build-offline.js",
+    "qr": "node scripts/qr.js",
+    "test": "playwright test",
+    "test:desktop": "playwright test --project=desktop",
+    "test:mobile": "playwright test --project=mobile",
+    "test:report": "playwright show-report",
+    "test:unit": "node --test",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^11.3.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "helmet": "^8.3.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "nodemon": "^3.1.7",
+    "qrcode": "^1.5.4"
+  }
+}

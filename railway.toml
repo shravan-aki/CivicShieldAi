@@ -1,0 +1,23 @@
+# Railway configuration for CivicShield AI.
+#
+# Deploy: create a project, add a service from this repo, then add a Volume mounted at
+# /var/data (Service → Variables/Volumes) and set the variables below. Railway gives the
+# service a public HTTPS URL automatically.
+#
+#   DATA_DIR      = /var/data
+#   UPLOADS_DIR   = /var/data/uploads
+#   DEMO_MODE     = true
+#   COOKIE_SECURE = true           # HTTPS is terminated by Railway
+#   SESSION_SECRET= <a long random string>
+#   ANTHROPIC_API_KEY = <optional; omit to use the rule-based fallback>
+
+[build]
+builder = "NIXPACKS"
+buildCommand = "npm ci --omit=dev && npm run seed"
+
+[deploy]
+startCommand = "npm start"
+healthcheckPath = "/api/session"
+healthcheckTimeout = 100
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 5

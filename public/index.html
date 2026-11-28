@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#3FA34D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CivicShield">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<title>CivicShield AI</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Plus+Jakarta+Sans:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Oriya:wght@400;600&display=swap">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+
+
+<!-- SIGN-IN (demo-safe accounts: OTP for citizens, ID + password for officials) -->
+<div class="login" id="login">
+  <svg class="scene" id="scene" viewBox="0 0 1600 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  <header class="lg-nav">
+    <span class="lg-brand"><svg width="24" height="27" viewBox="0 0 34 38" aria-hidden="true"><path d="M17 2 31 7v11c0 9-6 15.5-14 18C9 33.5 3 27 3 18V7Z" fill="#3FA34D"/><path d="M10 19h4l2-5 3 10 2-5h3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>CivicShield<small>Bhubaneswar</small></span>
+    <div class="lg-navr">
+      <select id="lg-lang" aria-label="Language" data-i18n-aria="login.langAria"><option value="en">English</option><option value="or">ଓଡ଼ିଆ</option><option value="hi">हिन्दी</option></select>
+      <button type="button" class="lg-pill-dark" id="lg-jump" data-i18n="login.navSignin">Sign in</button>
+    </div>
+  </header>
+
+  <main class="lg-main">
+    <section class="lg-hero">
+      <span class="lg-badge" data-i18n="login.badge">BMC · Gram Panchayat · Citizens</span>
+      <h1 class="lg-h1"><span data-i18n="login.hero1">Your City, Our Care</span><em data-i18n="login.hero2">A Cleaner Bhubaneswar</em></h1>
+      <p class="lg-sub" data-i18n="login.heroSub">Report a problem in your own language, follow it until it’s fixed, and find the welfare schemes you qualify for.</p>
+    </section>
+
+    <div class="lg-card" id="lg-card">
+      <header class="lg-title"><h2 data-i18n="login.title">Sign in</h2><p class="muted" data-i18n="login.sub">One sign-in for citizens, Gram Panchayats and the BMC.</p></header>
+
+      <div class="lg-roles" role="tablist" aria-label="Who are you?" data-i18n-aria="login.whoAria">
+        <button type="button" role="tab" id="tab-citizen" data-role="citizen" aria-selected="true" aria-controls="f-phone"><span class="ri" data-ic="users"></span><b data-i18n="login.citizen">Citizen</b><small data-i18n="login.citizenSub">Report &amp; track</small></button>
+        <button type="button" role="tab" id="tab-gp" data-role="gp" aria-selected="false" aria-controls="f-gp"><span class="ri" data-ic="village"></span><b data-i18n="login.gp">Gram Panchayat</b><small data-i18n="login.gpSub">Village areas</small></button>
+        <button type="button" role="tab" id="tab-nn" data-role="nn" aria-selected="false" aria-controls="f-nn"><span class="ri" data-ic="depts"></span><b data-i18n="login.nn">Municipal Corp.</b><small data-i18n="login.nnSub">BMC wards</small></button>
+      </div>
+
+      <form class="lg-pane" id="f-phone" novalidate>
+        <label class="f" for="lg-phone"><span data-i18n="login.phone">Mobile number</span>
+          <span class="phone"><span>+91</span><input id="lg-phone" type="text" inputmode="numeric" maxlength="10" placeholder="98765 43210" autocomplete="tel-national"></span>
+        </label>
+        <p class="err" id="e-phone" role="alert" hidden></p>
+        <button class="btn primary block lg-go" type="submit"><span data-i18n="login.send">Send OTP</span><span class="lg-arrow" data-ic="arrow"></span></button>
+        <div class="or" data-i18n="login.or">or</div>
+        <button class="btn block lg-alt" type="button" id="lg-guest"><span data-i18n="login.guest">Continue as guest</span></button>
+        <p class="small muted lg-help" data-i18n="login.help">First time? Verifying your number creates your account. Guests can report and track by complaint number.</p>
+        <button class="btn block lg-alt" type="button" id="lg-install" data-i18n="pwa.install" hidden>Install app</button>
+        <p class="small muted lg-help" id="lg-ios-tip" data-i18n="pwa.iosTip" hidden>Tap Share → Add to Home Screen</p>
+      </form>
+
+      <form class="lg-pane" id="f-otp" novalidate hidden>
+        <button type="button" class="linkbtn" id="lg-back" style="justify-self:start" data-i18n="login.changeNumber">← Change number</button>
+        <p><span data-i18n="login.enterCode">Enter the 6-digit code sent to </span><b id="lg-masked" class="mono"></b></p>
+        <div class="otp" id="otp" role="group" aria-label="One-time code" data-i18n-aria="login.otpAria"></div>
+        <p class="err" id="e-otp" role="alert" hidden></p>
+        <div class="demo" id="lg-demobox" hidden><span><span data-i18n="login.demoCode">Demo code</span> <b class="mono" id="lg-democode"></b><span data-i18n="login.demoHint">. In the real app it arrives by SMS.</span></span><button type="button" class="btn sm" id="lg-fill" data-i18n="login.fill">Fill it in</button></div>
+        <button class="btn primary block lg-go" type="submit"><span data-i18n="login.verify">Verify and sign in</span><span class="lg-arrow" data-ic="arrow"></span></button>
+        <p class="small muted" id="lg-resend" aria-live="polite"></p>
+      </form>
+
+      <form class="lg-pane" id="f-onboard" novalidate hidden>
+        <p><b data-i18n="login.welcome">Welcome!</b> <span class="muted" data-i18n="login.onboardIntro">Tell us your name and area so your complaints reach the right office.</span></p>
+        <label class="f" for="ob-name"><span data-i18n="login.name">Your name</span><span class="field"><span class="fi" data-ic="users"></span><input id="ob-name" type="text" autocomplete="name" maxlength="60" placeholder="e.g. Ananya Das" data-i18n-ph="login.namePh"></span></label>
+        <label class="f" for="ob-ward"><span data-i18n="login.area">Your area</span><select id="ob-ward"></select></label>
+        <div class="consentbox">
+          <label for="ob-consent"><input type="checkbox" id="ob-consent"> <span data-i18n="consent.onboard">I agree that CivicShield AI may use my mobile number, my location and any photo I add to record and fix my complaints, that officials of the handling department (and no one else) may see them, and that they are kept for 12 months.</span></label>
+          <a class="small" href="/privacy" target="_blank" rel="noopener" data-i18n="consent.read">Read the full privacy notice</a>
+        </div>
+        <p class="err" id="e-onboard" role="alert" hidden></p>
+        <button class="btn primary block lg-go" type="submit"><span data-i18n="login.signin">Sign in</span><span class="lg-arrow" data-ic="arrow"></span></button>
+      </form>
+
+      <form class="lg-pane" id="f-gp" novalidate hidden>
+        <label class="f" for="gp-id"><span data-i18n="login.gpId">Panchayat ID</span><span class="field"><span class="fi" data-ic="users"></span><input id="gp-id" type="text" autocomplete="username" placeholder="GP-CHANDAKA"></span></label>
+        <label class="f" for="gp-pass"><span data-i18n="login.password">Password</span><span class="field"><span class="fi" data-ic="lock"></span><input id="gp-pass" type="password" autocomplete="current-password" placeholder="Password" data-i18n-ph="login.passwordPh"><button type="button" class="eye" data-eye="#gp-pass" aria-label="Show password" data-i18n-aria="login.showPw"></button></span></label>
+        <p class="err" id="e-gp" role="alert" hidden></p>
+        <button class="btn primary block lg-go" type="submit"><span data-i18n="login.signin">Sign in</span><span class="lg-arrow" data-ic="arrow"></span></button>
+        <button type="button" class="linkbtn lg-forgot" style="justify-self:center" data-i18n="login.forgot">Forgot password?</button>
+        <div class="or" data-i18n="login.or">or</div>
+        <button type="button" class="btn block lg-alt" data-guest-body="gp"><span data-i18n="login.gpGuest">Continue as guest (Gram Panchayat)</span></button>
+      </form>
+
+      <form class="lg-pane" id="f-nn" novalidate hidden>
+        <label class="f" for="nn-id"><span data-i18n="login.empId">Employee ID</span><span class="field"><span class="fi" data-ic="users"></span><input id="nn-id" type="text" autocomplete="username" placeholder="BMC-NORTH"></span></label>
+        <label class="f" for="nn-pass"><span data-i18n="login.password">Password</span><span class="field"><span class="fi" data-ic="lock"></span><input id="nn-pass" type="password" autocomplete="current-password" placeholder="Password" data-i18n-ph="login.passwordPh"><button type="button" class="eye" data-eye="#nn-pass" aria-label="Show password" data-i18n-aria="login.showPw"></button></span></label>
+        <p class="err" id="e-nn" role="alert" hidden></p>
+        <button class="btn primary block lg-go" type="submit"><span data-i18n="login.signin">Sign in</span><span class="lg-arrow" data-ic="arrow"></span></button>
+        <button type="button" class="linkbtn lg-forgot" style="justify-self:center" data-i18n="login.forgot">Forgot password?</button>
+        <div class="or" data-i18n="login.or">or</div>
+        <button type="button" class="btn block lg-alt" data-guest-body="nn"><span data-i18n="login.nnGuest">Continue as guest (Municipal Corporation)</span></button>
+      </form>
+      <p class="callout small" id="lg-forgotmsg" hidden data-i18n="login.forgotMsg">Ask your block or BMC IT administrator to reset it. For security, officials can't reset passwords from this screen.</p>
+      <div class="lg-demo">
+        <button type="button" class="linkbtn" id="lg-showdemo" aria-expanded="false" aria-controls="lg-demoaccts" data-i18n="login.showDemo">Show demo accounts</button>
+        <div class="callout small" id="lg-demoaccts" hidden>
+          <p class="muted" data-i18n="login.demoIntro">Demo credentials (shown only while DEMO_MODE is on):</p>
+          <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:4px">
+            <li data-i18n="login.demoCitizen">Citizen — any 10-digit mobile number; the code appears on screen.</li>
+            <li><span data-i18n="login.demoGp">Gram Panchayat — </span><b class="mono">GP-CHANDAKA</b>, <b class="mono">GP-MENDHASAL</b>, <b class="mono">GP-GANGAPADA</b>, <b class="mono">GP-BALIANTA</b></li>
+            <li><span data-i18n="login.demoBmc">BMC zonal officer — </span><b class="mono">BMC-NORTH</b>, <b class="mono">BMC-SOUTHEAST</b>, <b class="mono">BMC-SOUTHWEST</b></li>
+            <li><span data-i18n="login.demoAdmin">BMC Commissioner — </span><b class="mono">BMC-ADMIN</b> <span data-i18n="login.demoAdminWards">(all 8 wards)</span></li>
+            <li><span data-i18n="login.demoPw">Password for every official account — </span><b class="mono">demo1234</b></li>
+          </ul>
+        </div>
+        <button type="button" class="btn block lg-judge" id="lg-judge"><span data-i18n="login.judgeDemo">Judge demo</span><span class="lg-arrow" data-ic="arrow"></span></button>
+        <p class="small muted" style="margin:6px 0 0;text-align:center" data-i18n="login.judgeDemoSub">Six steps, run live on the app</p>
+      </div>
+    </div>
+
+    <p class="lg-legal" data-i18n="login.legal">Prototype for HIMOVATION 2026 · not an official government service. Accounts are demo data only; do not use real personal details.</p>
+  </main>
+</div>
+
+<div class="app" id="app" hidden>
+  <aside class="side" aria-label="Main menu" data-i18n-aria="nav.mainMenu">
+    <a class="brand" href="#home">
+      <svg width="34" height="38" viewBox="0 0 34 38" aria-hidden="true"><path d="M17 2 31 7v11c0 9-6 15.5-14 18C9 33.5 3 27 3 18V7Z" fill="#3FA34D"/><path d="M10 19h4l2-5 3 10 2-5h3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span><b>CivicShield AI</b><small data-i18n="app.tagline">Civic intelligence · welfare access</small></span>
+    </a>
+    <nav id="side-nav"></nav>
+    <div class="tools">
+      <label for="lang"><span data-i18n="nav.language">Language</span>
+        <select id="lang"><option value="en">English</option><option value="or">ଓଡ଼ିଆ</option><option value="hi">हिन्दी</option></select>
+      </label>
+      <button id="bigtext" type="button"></button>
+      <button id="reset" type="button"></button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="bar">
+      <div class="bar-in">
+        <a class="mbrand" href="#home" aria-label="CivicShield AI home"><svg width="28" height="32" viewBox="0 0 34 38" aria-hidden="true"><path d="M17 2 31 7v11c0 9-6 15.5-14 18C9 33.5 3 27 3 18V7Z" fill="#121613"/><path d="M10 19h4l2-5 3 10 2-5h3" fill="none" stroke="#3FA34D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="title"><h1 id="page-title">Home</h1><span id="page-sub"></span></div>
+        <label class="langm" for="lang-m">
+          <select id="lang-m" aria-label="Language" data-i18n-aria="nav.language"><option value="en">English</option><option value="or">ଓଡ଼ିଆ</option><option value="hi">हिन्दी</option></select>
+        </label>
+        <label class="search" for="gsearch"><span id="search-ic" aria-hidden="true"></span><input id="gsearch" type="text" placeholder="Search complaint no. or place" data-i18n-ph="search.ph" aria-label="Search complaint number or place" data-i18n-aria="search.aria" autocomplete="off"></label>
+        <span class="pill nodot" id="ai-pill" hidden></span>
+        <button class="iconbtn" id="bell" type="button" aria-label="Notifications" data-i18n-aria="notif.aria" aria-expanded="false"><span id="bell-ic"></span><span class="dot" id="bell-n" hidden></span></button>
+        <div class="avatar" id="avatar"></div>
+        <button class="iconbtn" id="signout" type="button" aria-label="Sign out" data-i18n-aria="nav.signOut" title="Sign out" data-i18n-title="nav.signOut"></button>
+      </div>
+      <div class="notif" id="notif" hidden></div>
+    </header>
+    <div class="stormbar" id="cyclone-bar" role="status" hidden></div>
+    <div class="offline-banner" id="offline-banner" role="status" aria-live="polite" hidden></div>
+
+    <main class="content">
+
+<!-- HOME -->
+<section class="view" id="v-home"></section>
+
+<!-- REPORT -->
+<section class="view" id="v-report" hidden>
+  <div class="head">
+    <div style="display:grid;gap:6px"><h2 data-i18n="report.title">Report a problem</h2><p class="muted" id="r-intro"></p></div>
+    <ol class="steps2" id="r-steps"><li data-s="1" data-i18n="report.step1">1 · Describe</li><li data-s="2" data-i18n="report.step2">2 · Check and submit</li></ol>
+  </div>
+
+  <div id="r-step1" class="cols2">
+    <div class="card">
+      <fieldset><legend data-i18n="report.langQ">Which language will you write in?</legend><div class="langs" id="r-langs" role="radiogroup"></div></fieldset>
+      <label class="f" for="c-text" data-i18n="report.whatProblem">What's the problem?</label>
+      <div class="tawrap"><textarea id="c-text" aria-label="Describe the problem" data-i18n-aria="report.describeAria"></textarea><button class="btn sm mic" id="c-mic" type="button"></button></div>
+      <span id="c-micmsg" class="small muted" aria-live="polite"></span>
+      <div id="c-quickwrap" hidden><span class="small muted" data-i18n="report.quickLabel">Cyclone / flood quick report:</span><div class="chips" id="c-quick"></div></div>
+      <div style="display:grid;gap:6px"><span class="small muted" data-i18n="report.samplesLabel">Not sure what to write? Tap an example:</span><div class="chips" id="c-samples"></div></div>
+      <div class="detect" id="c-detect" aria-live="polite"></div>
+      <label class="drop" for="c-photo"><span class="thumb" id="c-thumb"></span><span style="display:grid;gap:2px"><b data-i18n="report.addPhoto">Add a photo</b><span class="small muted" id="c-photomsg" data-i18n="report.photoHelp">A clear photo helps the field team find and fix it faster.</span></span><input id="c-photo" type="file" accept="image/*"></label>
+      <label class="f" for="c-landmark"><span data-i18n="report.landmark">Nearby landmark</span> <small data-i18n="report.optional">(optional)</small><input id="c-landmark" type="text" placeholder="e.g. opposite the primary school gate" data-i18n-ph="report.landmarkPh"></label>
+      <label class="emergbox" for="c-emerg"><input type="checkbox" id="c-emerg"><span><b data-i18n="report.emergTitle">This is an emergency</b><span class="small muted" data-i18n="report.emergHelp">Danger to life or property right now, like a live wire, an open manhole, fire or flooding. AI checks every complaint and moves it to the right queue, even if you don't tick this.</span></span></label>
+      <div class="checks"><label for="c-anon"><input type="checkbox" id="c-anon"> <span data-i18n="report.anon">Hide my phone number from officials</span></label></div>
+      <div class="consentbox">
+        <label for="c-consent"><input type="checkbox" id="c-consent"> <span data-i18n="consent.file">I agree that CivicShield AI may use my mobile number, my location and any photo I add to record and fix this complaint, that officials of the handling department (and no one else) may see them, and that they are kept for 12 months.</span></label>
+        <a class="small" href="/privacy" target="_blank" rel="noopener" data-i18n="consent.read">Read the full privacy notice</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row between"><h3 data-i18n="report.whereQ">Where exactly is it?</h3><button class="btn sm" id="c-locate" type="button"></button></div>
+      <p class="small muted" id="c-maphelp"></p>
+      <div class="areamap tall" id="c-map" role="application" aria-label="Map of your area. Tap to place a pin." data-i18n-aria="report.mapAria"></div>
+      <div class="coords" id="c-coords"></div>
+      <p class="err" id="c-err" role="alert" hidden></p>
+      <button class="btn primary block" id="c-next" type="button" data-i18n="report.continue">Continue to review</button>
+    </div>
+  </div>
+
+  <div id="r-step2" class="cols2" hidden></div>
+  <div id="r-done" hidden></div>
+</section>
+
+<!-- TRACK -->
+<section class="view" id="v-track" hidden>
+  <div class="head"><div style="display:grid;gap:6px"><h2 data-i18n="track.title">Track your complaints</h2><p class="muted" data-i18n="track.intro">See who is handling each complaint, when it is due, and what happens next. Confirm the fix, rate the service, or escalate if it's late.</p></div></div>
+  <div class="cols2">
+    <div class="card">
+      <div class="row" style="align-items:end">
+        <label class="f" for="t-ref" style="flex:1;min-width:180px"><span data-i18n="track.byNo">Track by complaint number</span><input id="t-ref" type="text" placeholder="e.g. BBS/BMC/2026/004817" data-i18n-ph="track.refPh" autocomplete="off"></label>
+        <button class="btn primary" id="t-go" type="button" data-i18n="track.go">Track</button>
+      </div>
+      <div style="display:grid;gap:8px"><span class="eyebrow" data-i18n="track.yours">Your complaints · Prakash (sample)</span><div class="titems" id="t-list"></div></div>
+    </div>
+    <div class="card" id="t-detail" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- SCHEMES -->
+<section class="view" id="v-schemes" hidden>
+  <div class="head"><div style="display:grid;gap:6px"><span class="eyebrow" data-i18n="schemes.eyebrow">SchemeSense</span><h2 data-i18n="schemes.title">Schemes you may qualify for</h2><p class="muted" data-i18n="schemes.intro">You choose what to share. Nothing is inferred from complaints. Each result shows which conditions look met, which are not, and which an official must verify.</p></div></div>
+  <div class="cols2">
+    <form class="card" id="s-form" autocomplete="off">
+      <div class="callout"><span class="eyebrow" data-i18n="schemes.sampleTitle">Sample profile loaded</span><span class="small" data-i18n="schemes.sampleBody">Prakash, 34, daily-wage worker in Saheed Nagar. Change any field and results update instantly.</span></div>
+      <div class="grid3">
+        <label class="f" for="s-state"><span data-i18n="schemes.state">State</span><select id="s-state"><option value="od" data-i18n="schemes.odisha">Odisha</option><option value="other" data-i18n="schemes.otherState">Another state</option></select></label>
+        <label class="f" for="s-area"><span data-i18n="schemes.residence">Residence</span><select id="s-area"><option value="urban" data-i18n="schemes.urban">Urban</option><option value="rural" data-i18n="schemes.rural">Rural</option></select></label>
+        <label class="f" for="s-ward"><span data-i18n="schemes.ward">Ward</span><select id="s-ward"></select></label>
+      </div>
+      <div class="grid3">
+        <label class="f" for="s-age"><span data-i18n="schemes.age">Age</span><input id="s-age" type="number" min="0" max="110" value="34"></label>
+        <label class="f" for="s-gender"><span data-i18n="schemes.gender">Gender</span><select id="s-gender"><option value="male" data-i18n="schemes.male">Male</option><option value="female" data-i18n="schemes.female">Female</option><option value="other" data-i18n="schemes.other">Other</option></select></label>
+        <label class="f" for="s-family"><span data-i18n="schemes.family">Family members</span><input id="s-family" type="number" min="1" max="20" value="5"></label>
+      </div>
+      <div class="grid2">
+        <label class="f" for="s-occ"><span data-i18n="schemes.occ">Main occupation</span><select id="s-occ"><option value="daily" data-i18n="schemes.occDaily">Daily-wage / construction worker</option><option value="vendor" data-i18n="schemes.occVendor">Street vendor</option><option value="farmer" data-i18n="schemes.occFarmer">Farmer / cultivator</option><option value="homemaker" data-i18n="schemes.occHomemaker">Homemaker</option><option value="student" data-i18n="schemes.occStudent">Student</option><option value="salaried" data-i18n="schemes.occSalaried">Salaried (formal job)</option><option value="other" data-i18n="schemes.occOther">Other informal work</option></select></label>
+        <label class="f" for="s-income"><span data-i18n="schemes.income">Monthly household income (₹)</span><input id="s-income" type="number" min="0" step="500" value="9000"></label>
+      </div>
+      <label class="f" for="s-house"><span data-i18n="schemes.house">Housing</span><select id="s-house"><option value="kutcha" data-i18n="schemes.houseKutcha">Kutcha / semi-pucca house</option><option value="none" data-i18n="schemes.houseNone">No house of our own</option><option value="pucca" data-i18n="schemes.housePucca">Pucca house</option></select></label>
+      <fieldset><legend data-i18n="schemes.household">About your household</legend><div class="checks">
+        <label><input type="checkbox" id="s-bank" checked> <span data-i18n="schemes.cBank">Has a bank account</span></label>
+        <label><input type="checkbox" id="s-lpg"> <span data-i18n="schemes.cLpg">Has an LPG connection</span></label>
+        <label><input type="checkbox" id="s-land"> <span data-i18n="schemes.cLand">Owns farm land</span></label>
+        <label><input type="checkbox" id="s-kids" checked> <span data-i18n="schemes.cKids">Children in school/college</span></label>
+        <label><input type="checkbox" id="s-epfo"> <span data-i18n="schemes.cEpfo">Covered by EPFO / ESIC / NPS</span></label>
+        <label><input type="checkbox" id="s-tax"> <span data-i18n="schemes.cTax">Pays income tax</span></label>
+      </div></fieldset>
+      <fieldset><legend data-i18n="schemes.docsLegend">Documents you already have</legend><div class="checks" id="s-docs"></div></fieldset>
+      <div class="checks" style="display:block"><label style="display:inline-flex" for="s-consent"><input type="checkbox" id="s-consent"> <span data-i18n="schemes.consent">Count this search anonymously in my ward's statistics</span></label></div>
+    </form>
+    <div style="display:grid;gap:16px;min-width:0">
+      <div class="chipset" id="s-cats" role="group" aria-label="Filter by type" data-i18n-aria="schemes.filterAria"></div>
+      <div id="s-results" aria-live="polite" style="display:grid;gap:14px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section class="view" id="v-dashboard" hidden>
+  <div class="head"><div style="display:grid;gap:6px"><h2 id="d-title" data-i18n="dash.title">Community needs</h2></div><nav class="seg govtabs" aria-label="Government views" data-i18n-aria="nav.govViews"></nav></div>
+  <div id="d-emerg"></div>
+  <div id="d-storm"></div>
+  <div class="kpis" id="d-kpis"></div>
+  <div class="cols2">
+    <div class="card">
+      <div class="row between"><h3 data-i18n="dash.heatmap">Ward heat map · last 7 days</h3><div class="chipset" id="d-cats" role="group" aria-label="Filter map by category" data-i18n-aria="dash.filterAria"></div></div>
+      <div class="areamap tall" id="dmap" role="region" aria-label="Satellite map of your areas, shaded by priority score" data-i18n-aria="dash.mapAria"></div>
+      <div class="legend"><span class="legend-title" data-i18n="dash.legendTitle">Priority score</span><span><i style="background:var(--heat0)"></i><span data-i18n="dash.lt45">&lt;45</span></span><span><i style="background:var(--heat1)"></i><span data-i18n="dash.45">45–59</span></span><span><i style="background:var(--heat2)"></i><span data-i18n="dash.60">60–69</span></span><span><i style="background:var(--heat3)"></i><span data-i18n="dash.70">70+ hotspot</span></span><span><i style="background:var(--sapphire);border-radius:50%;width:10px"></i><span data-i18n="dash.under">possibly under-reported</span></span></div>
+    </div>
+    <div class="card" id="d-ward" aria-live="polite"></div>
+  </div>
+  <div class="card" id="d-monsoon" hidden></div>
+  <div class="card">
+    <div class="row between"><h3 data-i18n="dash.queue">Intervention queue</h3><span class="small muted" data-i18n="dash.queueSub">Ward × category clusters scoring 45 or more. Actions apply to every open complaint in the cluster.</span></div>
+    <div class="tablewrap"><table id="t-queue">
+      <thead><tr><th data-i18n="dash.thCluster">Cluster</th><th data-i18n="dash.thScore">Score</th><th data-i18n="dash.th14">14 days + 7-day forecast</th><th data-i18n="dash.thOpen">Open</th><th data-i18n="dash.thDeptAction">Department · recommended action</th><th data-i18n="dash.thAction">Action</th></tr></thead>
+      <tbody id="d-queue"></tbody>
+    </table></div>
+  </div>
+  <div class="cols2 even">
+    <div class="card"><h3 data-i18n="dash.live">Live activity</h3><div class="list" id="d-feed"></div></div>
+    <div class="card"><div style="display:grid;gap:4px"><h3 data-i18n="dash.underTitle">Possibly under-reported wards</h3><p class="small muted" data-i18n="dash.underSub">Wards with few complaints per 1,000 residents but high deprivation. Quiet doesn't always mean fine; consider a field visit.</p></div><div id="d-fair"></div></div>
+  </div>
+</section>
+
+<!-- ADMIN -->
+<section class="view" id="v-admin" hidden>
+  <div class="head"><div style="display:grid;gap:6px"><h2 data-i18n="admin.title">Complaint control room</h2></div><nav class="seg govtabs" aria-label="Government views" data-i18n-aria="nav.govViews"></nav></div>
+  <div class="kpis" id="a-kpis"></div>
+  <div class="card emergq" id="a-emerg" aria-live="polite"></div>
+  <div class="cols2 even">
+    <div class="card"><h3 data-i18n="admin.sourcesTitle">Where complaints come from</h3><div id="a-sources" style="display:grid;gap:10px"></div></div>
+    <div class="card"><div style="display:grid;gap:4px"><h3 data-i18n="admin.sameTitle">Same problem, same area</h3><p class="small muted" data-i18n="admin.sameSub">Two or more open complaints about the same issue in one ward. Fix each group as one work order.</p></div><div class="groups" id="a-groups"></div></div>
+  </div>
+  <div class="split">
+    <div class="card">
+      <div class="row between"><h3 data-i18n="admin.register">Complaint register</h3><span class="small muted mono" id="a-count"></span></div>
+      <div class="filters">
+        <label for="a-q"><span data-i18n="admin.search">Search</span><input id="a-q" type="text" placeholder="Number, text or place" data-i18n-ph="admin.searchPh" autocomplete="off"></label>
+        <label for="a-ward"><span data-i18n="admin.ward">Ward</span><select id="a-ward"></select></label>
+        <label for="a-cat"><span data-i18n="admin.category">Category</span><select id="a-cat"></select></label>
+        <label for="a-status"><span data-i18n="admin.status">Status</span><select id="a-status"></select></label>
+        <label for="a-source"><span data-i18n="admin.channel">Channel</span><select id="a-source"></select></label>
+        <label class="chk" for="a-overdue"><input type="checkbox" id="a-overdue"> <span data-i18n="admin.overdue">Overdue</span></label>
+        <label class="chk" for="a-merge"><input type="checkbox" id="a-merge" checked> <span data-i18n="admin.merge">Merge duplicate reports</span></label>
+      </div>
+      <div class="small muted mergestate" id="a-mergestate" aria-live="polite"></div>
+      <div class="bulk"><span><b id="a-bulkn">0</b> <span data-i18n="admin.selectedLabel">selected</span></span><label for="a-bulkstatus" class="small" data-i18n="admin.moveTo">Move to</label><select id="a-bulkstatus"></select><button class="btn sm primary" id="a-bulkapply" type="button" disabled data-i18n="admin.apply">Apply</button></div>
+      <div class="tablewrap scroll"><table id="t-admin">
+        <thead><tr><th><input type="checkbox" id="a-all" aria-label="Select all shown" data-i18n-aria="admin.selectAll"></th><th data-i18n="admin.thNo">No.</th><th data-i18n="admin.thLogged">Logged</th><th data-i18n="admin.thWard">Ward · location</th><th data-i18n="admin.thCategory">Category</th><th data-i18n="admin.thChannel">Channel</th><th data-i18n="admin.thReports">Reports</th><th data-i18n="admin.thDue">Due</th><th data-i18n="admin.thStatus">Status</th></tr></thead>
+        <tbody id="a-rows"></tbody>
+      </table></div>
+    </div>
+    <div class="card" id="a-detail" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- DEPARTMENTS -->
+<section class="view" id="v-depts" hidden>
+  <div class="head"><div style="display:grid;gap:6px"><h2 data-i18n="depts.title">Department performance</h2></div><nav class="seg govtabs" aria-label="Government views" data-i18n-aria="nav.govViews"></nav></div>
+  <div class="kpis" id="p-kpis"></div>
+  <div class="card">
+    <div class="row between"><h3 data-i18n="depts.scorecard">Scorecard · last 14 days</h3><span class="small muted" data-i18n="depts.targets">Service targets: water 24 h · garbage 48 h · lighting 72 h · drainage 72 h · roads 7 days</span></div>
+    <div class="tablewrap"><table id="t-depts">
+      <thead><tr><th data-i18n="depts.thDepartment">Department</th><th data-i18n="depts.thOpen">Open</th><th data-i18n="depts.thResolved">Resolved</th><th data-i18n="depts.thAvg">Avg time to fix</th><th data-i18n="depts.thWithin">Within target</th><th data-i18n="depts.thOverdue">Overdue</th><th data-i18n="depts.thRating">Citizen rating</th></tr></thead>
+      <tbody id="p-rows"></tbody>
+    </table></div>
+  </div>
+  <div class="cols2 even">
+    <div class="card"><h3 data-i18n="depts.escalated">Escalated complaints</h3><p class="small muted" data-i18n="depts.escalatedSub">Complaints that missed their target and were sent to a zonal officer, or that citizens escalated.</p><div class="list" id="p-esc"></div></div>
+    <div class="card"><h3 data-i18n="depts.whatCitizensSay">What citizens say</h3><div id="p-ratings"></div></div>
+  </div>
+</section>
+
+      <footer class="foot">
+        <span><b data-i18n="foot.protoL">Prototype.</b> <span data-i18n="foot.proto">All complaints, wards and statistics are synthetic demo data for an imaginary city, and reset when the page reloads. The priority score is a 0–100 index for ranking work, not a probability of harm.</span></span>
+        <span><span data-i18n="foot.rules1">Scheme rules are simplified from public guidelines and can change; final eligibility is decided by the issuing department. Check</span> <a href="https://www.myscheme.gov.in" target="_blank" rel="noopener">myScheme</a>. <span data-i18n="foot.rules2">Grievances to central ministries go through</span> <a href="https://pgportal.gov.in" target="_blank" rel="noopener">CPGRAMS</a>.</span>
+      </footer>
+    </main>
+  </div>
+</div>
+<nav class="bottom" id="bottom-nav" aria-label="Main menu" data-i18n-aria="nav.mainMenu" hidden></nav>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<!-- JUDGE DEMO: a six-step walkthrough that runs on the live app (opened from the sign-in page) -->
+<div class="jd" id="jd" role="dialog" aria-labelledby="jd-h" hidden>
+  <div class="jd-back" id="jd-back"></div>
+  <section class="jd-panel">
+    <header class="jd-head">
+      <div><h2 id="jd-h" data-i18n="jd.title">Judge demo · guided walkthrough</h2><p class="small muted" data-i18n="jd.sub"></p></div>
+      <button type="button" class="jd-x" id="jd-close" aria-label="Close" data-i18n-aria="jd.close">×</button>
+    </header>
+    <p class="small muted jd-progress" id="jd-progress" aria-live="polite"></p>
+    <ol class="jd-steps" id="jd-steps"></ol>
+    <p class="small muted" id="jd-hint" data-i18n="jd.hint"></p>
+    <p class="jd-done callout ok small" id="jd-doneAll" data-i18n="jd.doneAll" hidden></p>
+  </section>
+</div>
+
+<!-- Filled only while printing, so "Print list" prints just the pre-monsoon hotspot list. -->
+<div id="print-area" hidden></div>
+
+<script src="/js/leaflet.js"></script>
+<script src="/js/pwa.js"></script>
+<script src="js/app.js"></script>
+
+</body></html>
